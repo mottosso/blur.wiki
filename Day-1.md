@@ -1,0 +1,1 @@
+Mock up idea as an animation
