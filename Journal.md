@@ -20,7 +20,6 @@ These were some of the techniques learnt during this project.
 
 - Pixels as a linear array
 - Color and transparency (i.e. "components")
-- Interpolating between linear arrays
 - Scale an image
 - Generate ramp
 - Generate radial ramp
