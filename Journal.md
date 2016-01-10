@@ -18,14 +18,16 @@ Below is a summary of things learnt and observed, along with a per-day journal w
 
 These were some of the techniques learnt during this project.
 
-1. Linear array of pixels with multiple components
-1. Scale an image
-1. Generate ramp
-1. Generate radial ramp
-1. Linearly interpolate between 2 arrays
-1. Fit values in array
-1. Convolution
-1. Blur image
+- Pixels as a linear array
+- Color and transparency (i.e. "components")
+- Interpolating between linear arrays
+- Scale an image
+- Generate ramp
+- Generate radial ramp
+- Linear interpolation between 2 arrays
+- Fit values of array
+- Convolution
+- Gaussian blur
 
 <br>
 <br>
