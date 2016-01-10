@@ -1,4 +1,4 @@
-Below is the first working attempt at implementing a convolution filter by hand in C.
+Below is the first working attempt at implementing a convolution filter by hand, without programming reference, in C.
 
 ```c
 #define _XOPEN_SOURCE
