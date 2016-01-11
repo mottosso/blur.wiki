@@ -62,6 +62,8 @@ with subprocess.Popen([self.executable,
 - [Isolated Output](#isolated-output)
 - [Interpolation vs. Recompute](#interpolation-vs-recompute)
 - [Caching the Kernel](#caching-the-kernel)
+- [Threading](#threading)
+- [GPU](#gpu)
 
 #### Interactive CLI
 
@@ -118,6 +120,18 @@ But, because the influence area is a fixed circle, we could first of all skip co
 Secondly and more importantly, because it is a circle, we could compute only `(n - 1) / 2` where `n` is the width and height, such as 7 in a 7x7 kernel. See the area highlighted in purple above. We could then reuse this calculation on the opposite side, and in fact, around the whole circle, by simply looking up the corresponding value in the pre-computed kernel, perhaps via a hash-table of linked-lists.
 
 This optimisation applies equally well for both interpolation and recompute.
+
+#### Multiprocessing
+
+Because each pixel is independent of the next, this effect should be applicable to multiprocessing. Pixels could be dispatched in chunks by the number of cores present in the system; e.g. 8 cores could get 10x20 pixels each in an 40x40 image.
+
+The most promising approach I could find, apart from handling threading by hand in C, was Inter Threading Building Blocks.
+
+#### GPU
+
+Because we are dealing with pixels, and because there is very little communication between input and computation at run-time - i.e. data is sent once and then returned in full - the algorithm should be suitable for calculation on the GPU, facilitating a much higher parallelism and ultimately much higher performance. Especially with an interactive interface where most data is cached and pre-processed up-front.
+
+Apart from going full OpenGL, the most promising approach I found was OpenCL.
 
 <br>
 <br>
