@@ -115,7 +115,9 @@ At the moment, the Gaussian and identity kernel are interpolated once per pixel 
 
 But, because the influence area is a fixed circle, we could first of all skip computation of pixels in the corner areas, as they are a perfect identity kernel anyway and thus won't make any different in the final output.
 
-Secondly and more importantly, because it is a circle, we could compute only `(n/2)+1` where `n` is the width or height, such as 7 in a 7x7 kernel. See the area highlighted in purple above. We could then reuse this calculation on the opposite side, and in fact, around the whole circle, by simply looking up the corresponding value in the pre-computed kernel, perhaps via a hash-table of linked-lists.
+Secondly and more importantly, because it is a circle, we could compute only `(n - 1) / 2` where `n` is the width and height, such as 7 in a 7x7 kernel. See the area highlighted in purple above. We could then reuse this calculation on the opposite side, and in fact, around the whole circle, by simply looking up the corresponding value in the pre-computed kernel, perhaps via a hash-table of linked-lists.
+
+This optimisation applies equally well for both interpolation and recompute.
 
 <br>
 <br>
