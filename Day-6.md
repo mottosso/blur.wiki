@@ -6,20 +6,64 @@ Today is about building a graphical user interface for the Gaussian Blur I've de
 
 ### Graphical User Interface
 
+There were a few choices available for developing the GUI.
+
+1. I could have found a GUI library stuck with C
+2. Or, I could have developed a web interface with JavaScript and PHP
+3. Or, I could develop Python and PyQt
+
+I chose the latter due to wanting most of the focus of this project to lie on the C implementation of the algorithm and effect, and I already have some familiarity with the language and library.
+
+Here is how it ended up looking.
+
+![untitled](https://cloud.githubusercontent.com/assets/2152766/12232144/9ccb963a-b854-11e5-9e18-8a3afcf039c3.gif)
+
+#### Interprocess Communication
+
+Since the GUI is written in Python, but the algorithm was implemented in C, I needed some way for the two languages to communicate.
+
+```
+ ___________       ________________
+|           |     |                |
+| C >> file |-----> file >> Python |
+|___________|     |________________|
+```
+
+The most straightforward method, and the one I designed the command-line interface for, was for C to write to disk, and for Python to read from it. There they would have a common ground; a language they both speak.
+
+The only remaining thing to do was to trigger a launch of the `blur` executable from within the Python process.
+
+```python
+
+with subprocess.Popen([self.executable,
+                       "-x", str(self.pos[0]),
+                       "-y", str(self.pos[1]),
+                       "-s", str(self.size),
+                       "-r", "9",
+                       "-k", "5",
+                       "-o", "out.png",
+                       self.image],
+                      stdout=subprocess.PIPE,
+                      stderr=subprocess.STDOUT,
+                      bufsize=1,
+                      universal_newlines=True) as popen:
+    for line in popen.stdout:
+        sys.stdout.write(line)
+```
 
 <br>
 <br>
 <br>
 
-### Optimisations
+### Potential Optimisations
 
-- An interactive command-line interface
-- stdout vs. file output
-- Only output influence area
-- Caching the kernel
-- Interpolation vs. recomputing
+- [Interactive CLI](#interactive-cli)
+- [`stdout` vs. `FILE`](#stdout-vs-file)
+- [Isolated Output](#isolated-output)
+- [Interpolation vs. Recompute](#interpolation-vs-recompute)
+- [Caching the Kernel](#caching-the-kernel)
 
-### Interactive command-line interface
+#### Interactive CLI
 
 Currently, the `blur` process is launched per-frame. This means a buffer is allocated, filled and freed every frame. This is highly inefficient.
 
@@ -29,11 +73,11 @@ What we could have done instead, is to launch the process, allocate buffers and 
 $ blur -o out.png in.png
 ```
 
-### `stdout` Versus `file` Output
+#### `stdout` Versus `FILE`
 
-Currently, a file is read in full, and written in full, only to be read once more by the GUI. What we could do instead, is output the resulting image to `stdout`, potentially as a base64 string, and read that directly from the GUI. Cutting out a huge portion of I/O which is undoubtedly slowing things down tremendously.
+Currently, an input file is read in full, and an output file is written in full, only to be read once more by the GUI. What we could do instead, is output the resulting image to `stdout`, potentially as a base64 string, and read that directly from the GUI. Cutting out a huge portion of I/O which is undoubtedly slowing things down tremendously.
 
-### Isolated Influence Area
+#### Isolated Output
 
 Currently, an entire image is loaded into memory and copied into a new buffer. During copy, a kernel and interpolation is computed for each pixel in the the influence area. Finally, the whole buffer is written into a file, which is then fully loaded by the GUI for display.
 
@@ -41,7 +85,7 @@ This is highly inefficient!
 
 What I could do instead, is to only output the influence area to stdout and pass that directly to the parent GUI for display. I would expect an exponential increase in performance.
 
-### Interpolation vs. Recompute
+#### Interpolation vs. Recompute
 
 The Gaussian Blur is applied with decreasing strength outwards from the center of the influence area. The method with which the effect lessens is via linear interpolation between the "identity" and Gaussian kernel.
 
@@ -63,12 +107,39 @@ What I probably should have done instead, is to not interpolate but rather recom
 
 In doing so, it is also likely that I would be able to blur closer to the edge of an image, because currently the distance from the edge is proportional to the size of the influence area; i.e. a larger area equals greater distance from the edges.
 
+#### Caching the Kernel
+
+At the moment, the Gaussian and identity kernel are interpolated once per pixel within the influence area.
+
+![image](https://cloud.githubusercontent.com/assets/2152766/12232797/915189f4-b859-11e5-8ad2-554d4a3061d1.png)
+
+But, because the influence area is a fixed circle, we could first of all skip computation of pixels in the corner areas, as they are a perfect identity kernel anyway and thus won't make any different in the final output.
+
+Secondly and more importantly, because it is a circle, we could compute only `(n/2)+1` where `n` is the width or height, such as 7 in a 7x7 kernel. See the area highlighted in purple above. We could then reuse this calculation on the opposite side, and in fact, around the whole circle, by simply looking up the corresponding value in the pre-computed kernel, perhaps via a hash-table of linked-lists.
+
 <br>
 <br>
 <br>
 
 ### Unknowns
 
-There are at least two unknowns in the final result. One is the apparent [**banding**](https://en.wikipedia.org/wiki/Colour_banding) in the influence area, and the other is the **darkening**.
+There are at least three unknowns in the final result.
+
+- [**banding**](https://en.wikipedia.org/wiki/Colour_banding) 
+- **darkening** of the influence area
+- **strength** of the effect
 
 I took special care not to darken the result by normalising the kernel, regardless of the inner values. But yet, it darkened. The banding is more of a mystery; the values are all `double` which should be enough to encompass the possible values? It's likely something happening during the interpolation.
+
+Finally, the most obvious problem is the (lack of) strength of the effect. I haven't been able to figure out how to increase the strength. I found that increasing the radius (sigma) along with the width/height of the kernel did make the effect stronger, but only up till a certain point.
+
+The strongest was this.
+
+```bash
+$ # A 5x5 kernel and 9 pixel radius on a 60x60 pixel area of influence
+$ ./blur -o out.png in.png -k 5 -r 9 -s 60
+```
+
+![out](https://cloud.githubusercontent.com/assets/2152766/12232574/b958137a-b857-11e5-911d-bb4f2126fdcf.png)
+
+I found that if I wanted a stronger effect, I would have to keep increasing the kernel and radius, which would ultimately lead me to run out of space in the image as it requires a distance from the image edge proportional to the kernel size..
