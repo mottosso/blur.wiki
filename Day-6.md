@@ -60,6 +60,26 @@ with subprocess.Popen([self.executable,
 <br>
 <br>
 
+### Cross-platform
+
+The final thing I wanted to try, was that of cross-platform compatibility.
+
+As I was already using CMake, I quickly tried compiling with Visual Studio 2015 only to find that several of the functions from standard library headers I was using was in fact *not* compatible with Windows.
+
+- `basename`
+- `dirname`
+- `getopt`
+
+Unfortunately, `getopt` is used quite a bit and stood for the entire command-line interface. Rather than rewrite it and thus parsing arguments by hand, I luckily found an easily added Windows-port of `getopt` that I entered into my `CMakeLists.txt` file for inclusion when the compiler was `MSVC`.
+
+`basename` on the other hand proved more difficult; although there was an equivalent on Windows that would have fit quite well, `_splitpath()`, it still meant I would need to write most of the functionality, and parsing strings in C, as I have learnt, is a big pain. So I removed it from the CLI.
+
+Next up was enabling use of the GUI on Python 3 *and* Python 2. I had written the modules such that they would be executable on both versions, with one remaining difference. The way `subprocess.Popen` provides output and Python handles input is slightly different (i.e. Unicode) and thus they required unique implementations of the core function loading the compiled C executable.
+
+<br>
+<br>
+<br>
+
 ### Potential Optimisations
 
 - [Interactive CLI](#interactive-cli)
