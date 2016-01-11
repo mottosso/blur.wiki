@@ -1,6 +1,8 @@
-Welcome to the blur wiki!
+Cross-platform Gaussian blur.
 
-See sidebar for details.
+- See sidebar for details.
+
+![image](https://cloud.githubusercontent.com/assets/2152766/12240715/ef56b042-b886-11e5-8a8e-5f010855d442.png) ![](https://cloud.githubusercontent.com/assets/2152766/12237235/999ea12a-b875-11e5-9694-70068d9fe55c.gif)
 
 <br>
 <br>
