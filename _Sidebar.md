@@ -9,4 +9,5 @@ CS50x Final Project - Blur
   - [[Day 3]]
   - [[Day 4]]
   - [[Day 5]]
+  - [[Day 6]]
 - [[First Draft]]
