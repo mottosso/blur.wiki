@@ -16,6 +16,11 @@ I chose the latter due to wanting most of the focus of this project to lie on th
 
 Here is how it ended up looking.
 
+```bash
+$ cd blur/build
+$ python3 -m blur ./blur ../res/default.png
+```
+
 ![untitled](https://cloud.githubusercontent.com/assets/2152766/12232144/9ccb963a-b854-11e5-9e18-8a3afcf039c3.gif)
 
 #### Interprocess Communication
