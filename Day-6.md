@@ -21,7 +21,7 @@ $ cd blur/build
 $ python3 -m blur ./blur ../res/default.png
 ```
 
-![untitled](https://cloud.githubusercontent.com/assets/2152766/12232144/9ccb963a-b854-11e5-9e18-8a3afcf039c3.gif)
+![untitled](https://cloud.githubusercontent.com/assets/2152766/12237235/999ea12a-b875-11e5-9694-70068d9fe55c.gif)
 
 #### Interprocess Communication
 
