@@ -87,7 +87,7 @@ Next up was enabling use of the GUI on Python 3 *and* Python 2. I had written th
 - [Isolated Output](#isolated-output)
 - [Interpolation vs. Recompute](#interpolation-vs-recompute)
 - [Caching the Kernel](#caching-the-kernel)
-- [Threading](#threading)
+- [Multiprocessing](#multiprocessing)
 - [GPU](#gpu)
 
 #### Interactive CLI
