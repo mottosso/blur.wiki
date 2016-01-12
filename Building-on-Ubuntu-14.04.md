@@ -10,7 +10,6 @@ On a good day, you can simply copy-paste this into your terminal. But you'll nee
 apt-get update
 apt-get install -y \
   build-essential \
-  wget \
   make \
   cmake \
   python3 \
